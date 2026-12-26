@@ -75,7 +75,7 @@ dd{margin:0;text-align:right;color:var(--ink);font-variant-numeric:tabular-nums}
 .gal .none{cursor:default;color:#5b6068}
 dialog{padding:0;border:0;background:#000;color:var(--ink);max-width:96vw;max-height:94vh}
 dialog::backdrop{background:rgba(0,0,0,.86)}
-dialog img{display:block;height:auto;object-fit:contain;max-width:96vw;max-height:calc(94vh - 34px);cursor:zoom-out}
+dialog img{display:block;width:min(96vw,calc(var(--w)*1px),calc((94vh - 34px)*var(--r)));height:auto;aspect-ratio:var(--r);cursor:zoom-out}
 dialog p{margin:0;padding:6px 10px;font-size:.86rem;line-height:22px;color:#c4c8ce}
 
 /* turntable */
@@ -218,7 +218,7 @@ if (!matchMedia('(prefers-reduced-motion:reduce)').matches) setInterval(() => { 
 
 /* ---- big picture ---- */
 const big = $('#big');
-document.addEventListener('click', e => { const b = e.target.closest('button[data-u]'); if (!b) return; const i = $('#big img'); const s = b.querySelector('img'); i.removeAttribute('src'); [i.width, i.height] = b.closest('#reel') ? [1280, 536] : [1600, 900]; i.style.background = 'center/contain no-repeat url("' + s.src + '")'; i.src = b.dataset.u; i.alt = $('#big p').textContent = b.dataset.t; big.showModal(); });
+document.addEventListener('click', e => { const b = e.target.closest('button[data-u]'); if (!b) return; const i = $('#big img'); const s = b.querySelector('img'); i.removeAttribute('src'); { const [w, h] = b.closest('#reel') ? [1280, 536] : [1600, 900]; i.style.setProperty('--w', w); i.style.setProperty('--r', w / h); } i.style.background = 'center/contain no-repeat url("' + s.src + '")'; i.src = b.dataset.u; i.alt = $('#big p').textContent = b.dataset.t; big.showModal(); });
 big.onclick = () => big.close();
 
 /* ---- what is done, what happened ---- */
