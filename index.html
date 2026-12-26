@@ -16,7 +16,8 @@
 :root{--bg:#0c0d0f;--panel:#15171a;--line:#24272c;--ink:#e9eaec;--mute:#8d939c;--lamp:#ff8a2a;--ok:#7fc79a;--warn:#f0b64c;--bad:#ef6a5a;font-size:15px}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-html{-webkit-text-size-adjust:100%}
+html{-webkit-text-size-adjust:100%;scrollbar-gutter:stable}
+html:has(dialog[open]){overflow:hidden}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 1rem/1.5 -apple-system,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 main{max-width:1320px;margin:0 auto;padding:22px clamp(14px,2.4vw,30px) 40px}
 header{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:baseline;margin-bottom:18px}
@@ -47,10 +48,11 @@ dd{margin:0;text-align:right;color:var(--ink);font-variant-numeric:tabular-nums}
 
 /* ranking */
 .rk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 28px}
-@media(max-width:1000px){.rk{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:1130px){.rk{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.rk{grid-template-columns:1fr}}
 .rk section{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:13px 14px 12px}
 .rk h3{margin:0 0 2px}
+@media(min-width:561px){.rk p{min-height:3em}}
 .rk p{margin:0 0 10px;color:var(--mute);font-size:.8rem}
 .rk ol{list-style:none;margin:0;padding:0;display:grid;gap:9px}
 .rk li{display:grid;grid-template-columns:1fr auto;gap:3px 10px;font-size:.88rem;color:#c4c8ce}
@@ -73,7 +75,7 @@ dd{margin:0;text-align:right;color:var(--ink);font-variant-numeric:tabular-nums}
 .gal .none{cursor:default;color:#5b6068}
 dialog{padding:0;border:0;background:#000;color:var(--ink);max-width:96vw;max-height:94vh}
 dialog::backdrop{background:rgba(0,0,0,.86)}
-dialog img{display:block;max-width:96vw;max-height:calc(94vh - 34px);cursor:zoom-out}
+dialog img{display:block;height:auto;object-fit:contain;max-width:96vw;max-height:calc(94vh - 34px);cursor:zoom-out}
 dialog p{margin:0;padding:6px 10px;font-size:.86rem;line-height:22px;color:#c4c8ce}
 
 /* turntable */
@@ -197,25 +199,26 @@ function tabs() {
   $('#gal').innerHTML = e ? e.names.map((n, i) => e.have.includes(i) ? '<button data-u="img/detail/' + car + '/' + two(i) + '_l.jpg" data-t="' + esc(j.name + '，' + n) + '"><img loading="lazy" decoding="async" width="480" height="270" alt="" src="img/detail/' + car + '/' + two(i) + '.jpg"><span>' + esc(n) + '</span></button>' : '<button class="none" disabled><img alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACw="><span>' + esc(n) + '，还没画</span></button>').join('') : '';
   show();
 }
+const near = (L, n) => { const k = ((Math.round(angle) % n) + n) % n, gap = i => Math.min(Math.abs(i - k), n - Math.abs(i - k)); return L.reduce((a, i) => gap(i) < gap(a) ? i : a); };
 function show() {
   const j = turn(); if (!j || !j.have.length) return;
-  const k = ((Math.round(angle) % j.n) + j.n) % j.n, gap = i => Math.min(Math.abs(i - k), j.n - Math.abs(i - k)), b = j.have.reduce((a, i) => gap(i) < gap(a) ? i : a), u = 'img/turn/' + car + '/' + two(b) + '.jpg';
-  const put = () => { if (turn() === j) $('#view').style.backgroundImage = 'url("' + u + '")'; };
-  if (cache[u]) return put();
-  const i = new Image; i.onload = () => { cache[u] = i; put(); }; i.src = u;
+  const url = i => 'img/turn/' + car + '/' + two(i) + '.jpg', b = near(j.have, j.n), u = url(b), got = j.have.filter(i => cache[url(i)]);
+  if (got.length) $('#view').style.backgroundImage = 'url("' + url(near(got, j.n)) + '")';
+  if (!cache[u]) { const i = new Image; i.onload = () => { cache[u] = i; show(); }; i.src = u; }
 }
 $('#tabs').onclick = e => { const b = e.target.closest('button'); if (b) { car = b.dataset.car; tabs(); $('#tabs [aria-selected=true]').focus(); } };
 const V = $('#view');
-V.onpointerdown = e => { drag = [e.clientX, angle]; spin = false; V.setPointerCapture(e.pointerId); };
+V.onmousedown = e => { e.preventDefault(); V.focus({preventScroll: true}); };          // else Safari selects the text under the picture
+V.onpointerdown = e => { if (e.button) return; drag = [e.clientX, angle]; spin = false; V.setPointerCapture(e.pointerId); };
 V.onpointermove = e => { if (drag) { angle = drag[1] - (e.clientX - drag[0]) / 8; show(); } };
 V.onpointerup = V.onpointercancel = () => { drag = null; clearTimeout(back); back = setTimeout(() => spin = true, 6000); };
-V.onkeydown = e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { const j = turn(), s = j ? j.n / j.have.length : 1; spin = false; angle += e.key === 'ArrowRight' ? s : -s; show(); e.preventDefault(); } };
+V.onkeydown = e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { const j = turn(), L = j.have; spin = false; angle = L[(L.indexOf(near(L, j.n)) + (e.key === 'ArrowRight' ? 1 : L.length - 1)) % L.length]; show(); e.preventDefault(); } };
 let seen = false; new IntersectionObserver(e => seen = e[0].isIntersecting).observe(V);
 if (!matchMedia('(prefers-reduced-motion:reduce)').matches) setInterval(() => { const j = S && turn(); if (j && spin && !drag && seen && j.have.length >= 12) { angle += 1; show(); } }, 170);
 
 /* ---- big picture ---- */
 const big = $('#big');
-document.addEventListener('click', e => { const b = e.target.closest('button[data-u]'); if (!b) return; const i = $('#big img'); i.removeAttribute('src'); i.src = b.dataset.u; i.alt = $('#big p').textContent = b.dataset.t; big.showModal(); });
+document.addEventListener('click', e => { const b = e.target.closest('button[data-u]'); if (!b) return; const i = $('#big img'); const s = b.querySelector('img'); i.removeAttribute('src'); [i.width, i.height] = b.closest('#reel') ? [1280, 536] : [1600, 900]; i.style.background = 'center/contain no-repeat url("' + s.src + '")'; i.src = b.dataset.u; i.alt = $('#big p').textContent = b.dataset.t; big.showModal(); });
 big.onclick = () => big.close();
 
 /* ---- what is done, what happened ---- */
