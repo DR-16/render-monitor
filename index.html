@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>《0.04》渲染现场</title>
+<meta name="description" content="七台设备一起画 4K 短片《0.04》：每台画了多少张，每个镜头长什么样。">
+<meta name="theme-color" content="#0c0d0f">
+<meta property="og:title" content="《0.04》渲染现场">
+<meta property="og:description" content="七台设备一起画 4K 短片《0.04》：每台画了多少张，每个镜头长什么样。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://dr-16.github.io/render-monitor/">
+<meta property="og:image" content="https://dr-16.github.io/render-monitor/img/film/c201_l.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2315171a'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%23ff8a2a'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#0c0d0f;--panel:#15171a;--line:#24272c;--ink:#e9eaec;--mute:#8d939c;--lamp:#ff8a2a;--ok:#7fc79a;--warn:#f0b64c;--bad:#ef6a5a;font-size:15px}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1rem/1.5 -apple-system,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:1320px;margin:0 auto;padding:22px clamp(14px,2.4vw,30px) 40px}
+header{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:baseline;margin-bottom:18px}
+h1{font-size:1.35rem;font-weight:600;margin:0;letter-spacing:.01em}
+header .n{color:var(--mute)}
+header .w{white-space:nowrap}
+header b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+h3{font-size:.95rem;font-weight:600;margin:0 0 8px}
+.note{margin:0 0 8px;color:var(--mute);font-size:.86rem}
+
+/* devices */
+.dev{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:26px}
+@media(max-width:1000px){.dev{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.dev{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
+.card .pic{aspect-ratio:16/9;background:#08090a center/contain no-repeat;position:relative}
+.final .card .pic{aspect-ratio:2.388;background-size:cover}
+.card .pic span{position:absolute;left:10px;bottom:8px;font-size:.78rem;color:#fff;text-shadow:0 0 2px #000,0 0 5px #000,0 1px 8px #000}
+.card .b{padding:11px 13px 13px;display:grid;gap:7px}
+.card h2{font-size:1rem;font-weight:600;margin:0;display:flex;align-items:center;gap:8px}
+.dot{width:8px;height:8px;border-radius:50%;background:#4a4f57;flex:none}
+.on .dot{background:var(--lamp);box-shadow:0 0 0 3px rgba(255,138,42,.18)}
+.card .s{min-height:1.5em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar{height:3px;background:#23262b;border-radius:2px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--lamp)}
+dl{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;margin:0;font-size:.86rem;color:var(--mute)}
+dd{margin:0;text-align:right;color:var(--ink);font-variant-numeric:tabular-nums}
+
+/* ranking */
+.rk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 28px}
+@media(max-width:1000px){.rk{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.rk{grid-template-columns:1fr}}
+.rk section{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:13px 14px 12px}
+.rk h3{margin:0 0 2px}
+.rk p{margin:0 0 10px;color:var(--mute);font-size:.8rem}
+.rk ol{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+.rk li{display:grid;grid-template-columns:1fr auto;gap:3px 10px;font-size:.88rem;color:#c4c8ce}
+.rk li b{font-weight:500;color:inherit;font-variant-numeric:tabular-nums}
+.rk li u{grid-column:1/-1;text-decoration:none;height:6px;border-radius:3px;background:#23262b;overflow:hidden}
+.rk li u i{display:block;height:100%;border-radius:3px;background:#5b6470}
+.rk li:first-child{color:var(--ink)}
+.rk li:first-child u i{background:var(--lamp)}
+.rk li.off{opacity:.45}
+
+/* pictures */
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin:0 0 28px}
+.reel{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
+@media(max-width:520px){.gal{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.gal button{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;padding:0;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--panel);color:var(--ink);font:inherit;text-align:left;cursor:zoom-in}
+.gal img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;background:#08090a}
+.reel img{aspect-ratio:2.39}
+.gal span{display:block;padding:6px 10px 7px;font-size:.86rem}
+.reel b{float:right;margin-left:8px;font-weight:400;color:var(--mute);font-variant-numeric:tabular-nums}
+.gal .none{cursor:default;color:#5b6068}
+dialog{padding:0;border:0;background:#000;color:var(--ink);max-width:96vw;max-height:94vh}
+dialog::backdrop{background:rgba(0,0,0,.86)}
+dialog img{display:block;max-width:96vw;max-height:calc(94vh - 34px);cursor:zoom-out}
+dialog p{margin:0;padding:6px 10px;font-size:.86rem;line-height:22px;color:#c4c8ce}
+
+/* turntable */
+.tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:10px}
+.tabs button{background:none;border:1px solid transparent;color:var(--mute);font:inherit;padding:7px 14px;border-radius:7px;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--panel);border-color:var(--line);color:var(--ink)}
+.tabs small{color:var(--mute);margin-left:6px;font-variant-numeric:tabular-nums}
+#view{position:relative;aspect-ratio:16/9;max-height:70vh;margin:0 auto;background:#08090a center/contain no-repeat;border-radius:10px;border:1px solid var(--line);cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+#view:active{cursor:grabbing}
+#view p{position:absolute;inset:auto 14px 10px;margin:0;display:flex;justify-content:space-between;gap:12px;font-size:.84rem;color:#fff;text-shadow:0 0 2px #000,0 0 5px #000,0 1px 8px #000;pointer-events:none}
+#view{margin-bottom:26px}
+.live #view{margin-bottom:0}
+#ring{display:flex;gap:1px;height:8px;margin:8px 0 8px}
+#ring i{flex:1;background:#23262b;border-radius:1px}
+#ring .iphone,#ring .iphone15{background:var(--lamp)}
+#ring .ipad{background:#c9ccd1}
+#ring .m1pro{background:#8d7bd0}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:.82rem;color:var(--mute);margin:0 0 26px}
+.key i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px}
+button:focus-visible,#view:focus-visible{outline:2px solid var(--lamp);outline-offset:2px}
+
+/* table and log */
+.two{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:26px}
+@media(max-width:860px){.two{grid-template-columns:1fr}}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+td,th{text-align:left;font-weight:400;padding:7px 8px 7px 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+th{color:var(--mute);border:0;font-size:.82rem}
+td small{display:block;color:#737982;font-size:.8rem}
+#log{font-size:.86rem;color:var(--mute);margin:0;padding:0;list-style:none}
+#log li{padding:3px 0;display:flex;gap:9px}
+#log time{color:#626872;flex:none;font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<main>
+<header><h1>《0.04》渲染现场</h1><span class="n" id="tot">正在读数据…</span><span class="n" id="up"></span></header>
+<noscript><p class="note">这个页面要打开 JavaScript 才能看。</p></noscript>
+<div id="page" hidden>
+<section class="dev" id="dev" aria-label="所有设备"></section>
+<h3>排行榜</h3><div class="rk" id="rank"></div>
+<section><h3>短片</h3><p class="note" id="fsum"></p><div class="bar" id="fbar" style="margin-bottom:12px"><i></i></div><div class="gal reel" id="reel"></div></section>
+<section id="cars">
+<div class="tabs" id="tabs" role="tablist" aria-label="选一台车"></div>
+<div id="view" tabindex="0" role="img" aria-label="转台，左右拖动或按左右键转车"><p><span id="cap"></span><span>左右拖动转车</span></p></div>
+<div id="ring" aria-hidden="true"></div>
+<div class="key"><span><i style="background:var(--lamp)"></i>手机画的</span><span><i style="background:#c9ccd1"></i>平板画的</span><span><i style="background:#8d7bd0"></i>M1 Pro 画的</span></div>
+<div class="gal" id="gal"></div>
+</section>
+<div class="two">
+<section id="parts"><h3 id="partst"></h3><p class="note" id="partsn"></p><table><thead><tr><th></th><th>车身</th><th>轮子和刹车</th><th>座舱</th></tr></thead><tbody></tbody></table></section>
+<section><h3 id="logt">刚才发生的事</h3><ul id="log"></ul></section>
+</div>
+</div>
+<dialog id="big" aria-label="大图"><img alt=""><p></p></dialog>
+</main>
+<script>
+const $ = q => document.querySelector(q);
+const esc = t => String(t).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const two = n => String(n).padStart(2, '0');
+const pct = (x, n = 0) => (x * 100).toFixed(n) + '%';
+const at = t => { const d = new Date((t + S.tz) * 1000); return {day: d.getUTCMonth() + 1 + ' 月 ' + d.getUTCDate() + ' 日', date: d.getUTCMonth() + 1 + '-' + two(d.getUTCDate()), time: two(d.getUTCHours()) + ':' + two(d.getUTCMinutes())}; };          // the clock where the devices stand, wherever the page is read
+const HEAT = ['正常', '温热，放慢了', '偏热，多歇一会儿', '过热，停着降温'], HEATC = ['var(--ok)', 'var(--warn)', 'var(--bad)', 'var(--bad)'];
+let S = null, car = null, angle = 0, drag = null, spin = true, back = 0;
+
+/* ---- devices ---- */
+function devices() {
+  $('#dev').innerHTML = S.dev.map(d => {
+    let on = false, line = '', bar = 0, tag = '', rows;
+    if (S.live) {
+      const stuck = d.start && S.now - d.start > Math.max(150, 6 * (d.avg || 20));
+      on = d.on && !stuck; tag = d.pic ? '刚画好' : '';
+      line = stuck ? '已经 ' + Math.round((S.now - d.start) / 60) + ' 分钟没交图，可能睡着了或断网' : d.state;
+      bar = d.start && d.avg ? Math.min(100, (S.now - d.start) / d.avg * 100) : 0;
+      rows = [['4K 画了', d.n + ' 张'], ['每张', d.avg ? d.avg.toFixed(1) + ' 秒' : '—']];
+      if (d.heat != null) rows.push(['温度', HEAT[d.heat], HEATC[d.heat]]);
+      if (d.free != null) rows.push(['内存空闲', d.free + '%']);
+      if (d.route) rows.push(['连接', d.route + (d.battery > 0 ? '，' + Math.round(d.battery * 100) + '% ' + (d.charging ? '充电中' : '没插电') : '')]);
+    } else {
+      tag = '最后画的一张'; line = '镜头：' + d.last;
+      rows = [['画了', d.n + ' 张'], ['平均多久交一张', d.avg.toFixed(1) + ' 秒'], ['一共干了', d.hours.toFixed(1) + ' 小时']];
+    }
+    rows.push(d.id === 'm5' ? (S.live ? ['对图', '基准'] : ['画面', '其他设备以它为准']) : [S.live ? '对图' : '画面和 M5 比', d.match == null ? '—' : '差 ' + pct(d.match, 2)]);
+    return '<article class="card' + (on ? ' on' : '') + '"><div class="pic"' + (d.pic ? ' style="background-image:url(\'' + esc(d.pic) + '\')"' : '') + '><span>' + tag + '</span></div><div class="b"><h2>' + (S.live ? '<i class="dot"></i>' : '') + esc(d.name) + '</h2><div class="s" title="' + esc(line) + '">' + esc(line) + '</div>' + (S.live ? '<div class="bar"><i style="width:' + bar + '%"></i></div>' : '') + '<dl>' + rows.map(([k, v, c]) => '<dt>' + k + '</dt><dd' + (c ? ' style="color:' + c + '"' : '') + '>' + esc(v) + '</dd>').join('') + '</dl></div></article>';
+  }).join('');
+}
+
+/* ---- ranking ---- */
+function ranking() {
+  const D = S.dev.filter(d => d.n > 0), off = d => S.live && !d.on, by = (f, up) => D.filter(d => f(d) != null).sort((a, b) => up ? f(a) - f(b) : f(b) - f(a));
+  const box = (title, note, rows) => '<section><h3>' + title + '</h3><p>' + note + '</p><ol>' + rows.map(([d, w, t]) => '<li' + (off(d) ? ' class="off"' : '') + '><span>' + esc(d.name) + '</span><b>' + t + '</b><u><i style="width:' + Math.max(1.5, Math.min(100, w * 100)) + '%"></i></u></li>').join('') + '</ol></section>';
+  const share = d => S.total ? d.n / S.total : 0, top = f => Math.max(.1, ...D.map(d => f(d) || 0));
+  const most = box('谁画得最多', S.live ? '占这部片子已画 ' + S.total + ' 张的比例，还剩 ' + S.left + ' 张' : '占全部 ' + S.total + ' 张的比例', by(d => d.n).map(d => [d, share(d), pct(share(d), 1) + ' · ' + d.n + ' 张']));
+  const rate = box(S.live ? '谁现在最出活' : '谁最出活', S.live ? '最近 ' + S.minutes + ' 分钟，每分钟画几张' : '每分钟画几张；镜头轻重不同，别当快慢比', by(d => d.rate).map(d => [d, d.rate / top(d => d.rate), d.rate.toFixed(1) + ' 张/分']));
+  const V = by(d => d.avg, true), third = S.live
+    ? box('谁单张最快', '最近 12 张的平均用时，不算歇着的时间', V.map(d => [d, V[0].avg / d.avg, d.avg.toFixed(1) + ' 秒/张']))
+    : box('谁干得最久', '从第一张到最后一张，去掉长时间没交图的空档', by(d => d.hours).map(d => [d, d.hours / top(d => d.hours), d.hours.toFixed(1) + ' 小时']));
+  const same = box(S.live ? '谁画面最准' : '谁画得最准', S.live ? '和 M5 画同一张图比' : '同一张测试图，和 M5 画的平均差多少', by(d => d.match, true).map(d => [d, 1 - d.match, d.id === 'm5' ? (S.live ? '基准' : '以它为准') : S.live ? '一致 ' + pct(1 - d.match, 2) : '差 ' + pct(d.match, 2)]));
+  $('#rank').innerHTML = most + rate + third + same;
+}
+
+/* ---- the film, shot by shot ---- */
+let reelKey = '';
+function reel() {
+  const F = S.film, n = F.reduce((a, f) => a + f.n, 0), d = F.reduce((a, f) => a + f.done, 0);
+  $('#fsum').textContent = S.live ? '共 ' + F.length + ' 个镜头，' + n + ' 帧，画完 ' + d + ' 帧（' + pct(d / n, d / n > .1 ? 0 : 1) + '）' : F.length + ' 个镜头，' + n + ' 帧，一帧是一张' + (S.extra ? '。另外重画了 ' + S.extra + ' 张，换掉有错的画面' : '') + '。每个镜头放一帧，点开看大图。';
+  $('#fbar').hidden = !S.live; $('#fbar i').style.width = d / n * 100 + '%';
+  const k = F.map(f => f.id + (f.v ?? '')).join(); if (k === reelKey) return; reelKey = k;
+  $('#reel').innerHTML = F.filter(f => !S.live || f.v != null).map(f => { const q = f.v == null ? '' : '?' + f.v; return '<button data-u="img/film/' + f.id + '_l.jpg' + q + '" data-t="' + esc(f.title) + '"><img loading="lazy" decoding="async" width="480" height="201" alt="" src="img/film/' + f.id + '.jpg' + q + '"><span><b>' + (S.live ? (f.done === f.n ? '好了' : f.done + ' / ' + f.n) : f.n + ' 帧') + '</b>' + esc(f.title).replace(/(\d) km/, '$1&nbsp;km') + '</span></button>'; }).join('');
+}
+
+/* ---- cars: turntable and close-ups ---- */
+const turn = () => S.turn.find(j => j.car === car), cache = {};
+function tabs() {
+  $('#cars').hidden = !S.turn.length; if (!S.turn.length) return;
+  if (!turn()) car = S.turn[0].car;
+  $('#tabs').innerHTML = S.turn.map(j => '<button role="tab" data-car="' + j.car + '" aria-selected="' + (j.car === car) + '">' + esc(j.name) + (S.live ? '<small>' + j.at + ' 的版本</small>' : '') + '</button>').join('');
+  const j = turn(), by = {}; j.have.forEach((k, i) => by[k] = j.by[i] || 'ipad');
+  $('#ring').hidden = $('.key').hidden = !S.live; $('#ring').innerHTML = Array.from({length: j.n}, (_, i) => '<i class="' + (by[i] || '') + '"></i>').join('');
+  $('#cap').textContent = !S.live ? j.name : j.name + '，' + j.at + ' 的版本，' + (j.parts.length ? '含' + j.parts.join('、') : '只有外壳') + '，拍了 ' + j.have.length + ' 张';
+  const e = S.detail.find(x => x.car === car);
+  $('#gal').innerHTML = e ? e.names.map((n, i) => e.have.includes(i) ? '<button data-u="img/detail/' + car + '/' + two(i) + '_l.jpg" data-t="' + esc(j.name + '，' + n) + '"><img loading="lazy" decoding="async" width="480" height="270" alt="" src="img/detail/' + car + '/' + two(i) + '.jpg"><span>' + esc(n) + '</span></button>' : '<button class="none" disabled><img alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACw="><span>' + esc(n) + '，还没画</span></button>').join('') : '';
+  show();
+}
+function show() {
+  const j = turn(); if (!j || !j.have.length) return;
+  const k = ((Math.round(angle) % j.n) + j.n) % j.n, gap = i => Math.min(Math.abs(i - k), j.n - Math.abs(i - k)), b = j.have.reduce((a, i) => gap(i) < gap(a) ? i : a), u = 'img/turn/' + car + '/' + two(b) + '.jpg';
+  const put = () => { if (turn() === j) $('#view').style.backgroundImage = 'url("' + u + '")'; };
+  if (cache[u]) return put();
+  const i = new Image; i.onload = () => { cache[u] = i; put(); }; i.src = u;
+}
+$('#tabs').onclick = e => { const b = e.target.closest('button'); if (b) { car = b.dataset.car; tabs(); $('#tabs [aria-selected=true]').focus(); } };
+const V = $('#view');
+V.onpointerdown = e => { drag = [e.clientX, angle]; spin = false; V.setPointerCapture(e.pointerId); };
+V.onpointermove = e => { if (drag) { angle = drag[1] - (e.clientX - drag[0]) / 8; show(); } };
+V.onpointerup = V.onpointercancel = () => { drag = null; clearTimeout(back); back = setTimeout(() => spin = true, 6000); };
+V.onkeydown = e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { const j = turn(), s = j ? j.n / j.have.length : 1; spin = false; angle += e.key === 'ArrowRight' ? s : -s; show(); e.preventDefault(); } };
+let seen = false; new IntersectionObserver(e => seen = e[0].isIntersecting).observe(V);
+if (!matchMedia('(prefers-reduced-motion:reduce)').matches) setInterval(() => { const j = S && turn(); if (j && spin && !drag && seen && j.have.length >= 12) { angle += 1; show(); } }, 170);
+
+/* ---- big picture ---- */
+const big = $('#big');
+document.addEventListener('click', e => { const b = e.target.closest('button[data-u]'); if (!b) return; const i = $('#big img'); i.removeAttribute('src'); i.src = b.dataset.u; i.alt = $('#big p').textContent = b.dataset.t; big.showModal(); });
+big.onclick = () => big.close();
+
+/* ---- what is done, what happened ---- */
+function rest() {
+  const ago = t => { if (!t) return ''; if (!S.live) { const a = at(t); return a.date + ' ' + a.time; } const m = Math.max(0, (S.now - t) / 60); return m < 1 ? '刚刚更新' : m < 60 ? Math.round(m) + ' 分钟前更新' : (m / 60).toFixed(1) + ' 小时前更新'; };
+  $('#parts').hidden = !S.cars.length;
+  $('#partst').textContent = S.live ? '车做到哪了' : '车是什么时候做完的';
+  $('#partsn').textContent = S.live ? '每一块都要走完三步：建模、检查、返修。三块都“做完了”才算一台车。' : '每一块都走完三步：建模、检查、返修。718 上一部短片里就有了，不在这里。';
+  $('#parts tbody').innerHTML = S.cars.map(c => '<tr><td>' + esc(c.name) + '</td>' + c.parts.slice(0, 3).map((p, i) => '<td>' + p.st + '<small>' + ago(p.at) + '</small>' + (i === 0 && c.parts[3] ? '<small>尾翼套件：' + c.parts[3].st + '</small>' : '') + '</td>').join('') + '</tr>').join('');
+  $('#logt').textContent = S.live ? '刚才发生的事' : '这一晚发生的事';
+  $('#log').innerHTML = S.log.map(([t, x]) => '<li><time>' + (S.live ? t : at(t).time) + '</time><span>' + esc(x) + '</span></li>').join('');
+}
+function head() {
+  if (S.live) {
+    const n = S.total + S.left, v = S.dev.reduce((a, d) => a + d.rate, 0), end = S.left && v > .1 ? at(S.now + S.left / v * 60) : null;
+    $('#tot').innerHTML = '4K 已画 <b>' + S.total + ' / ' + n + ' 张（' + pct(S.total / n, 1) + '）</b>' + (end ? '，按最近的速度大约 ' + end.day + ' ' + end.time + ' 画完' : '');
+    const m = Math.round((Date.now() / 1000 - S.now) / 60); $('#up').textContent = m < 1 ? '刚刚更新' : m < 60 ? m + ' 分钟前更新' : '最后更新 ' + at(S.now).day + ' ' + at(S.now).time;
+  } else {
+    const a = at(S.t0), b = at(S.t1), m = Math.round((S.t1 - S.t0) / 60);
+    $('#tot').innerHTML = S.dev.length + ' 台设备一起画的 4K 汽车短片，<b>' + S.total + ' 张</b>全部画完'; $('#up').innerHTML = [a.day + ' ' + a.time + ' 到', b.day + ' ' + b.time + '，', '用了 ' + Math.floor(m / 60) + ' 小时 ' + m % 60 + ' 分'].map(x => '<span class="w">' + x + '</span>').join('<wbr>').replace('到</span>', '到 </span>');
+  }
+}
+let last = '';
+async function load() {
+  try {
+    const t = await (await fetch('data/state.json?' + Date.now(), {cache: 'no-store'})).text();
+    if (t !== last) { S = JSON.parse(t); last = t; document.body.className = S.live ? 'live' : 'final'; $('#page').hidden = false; devices(); ranking(); reel(); tabs(); rest(); }
+    head();
+  } catch (e) { if (S) $('#up').textContent = '现在连不上，显示的是刚才的数据'; else $('#tot').textContent = '数据没有加载出来，刷新一下试试'; }
+  if (!S || S.live) setTimeout(load, 30000);
+}
+load();
+</script>
+</body>
+</html>
